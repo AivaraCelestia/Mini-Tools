@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini Odak &amp; Görev</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; background: #111; color: #eee; }
+    .box { background: #1b1b1b; border: 1px solid #2e2e2e; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    #timer { font-size: 44px; font-weight: 700; letter-spacing: 2px; margin: 8px 0 14px; }
+    button, input { padding: 8px 12px; border-radius: 6px; border: 1px solid #3a3a3a; background: #262626; color: #eee; }
+    button { cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 12px 0 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #262626; }
+    .done { text-decoration: line-through; opacity: 0.55; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div>Odak Sayacı</div>
+    <div id="timer">25:00</div>
+    <button id="toggle">Başlat</button>
+    <button id="reset">Sıfırla</button>
+    <button id="mode">5 dk Mola</button>
+  </div>
+
+  <div class="box">
+    <div>Bugünkü Tek İşler</div>
+    <form id="form" style="display:flex; gap:8px; margin-top:10px;">
+      <input id="input" placeholder="Kısa görev yaz..." style="flex:1;" />
+      <button type="submit">Ekle</button>
+    </form>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    let seconds = 25 * 60;
+    let interval = null;
+    const timerEl = document.getElementById("timer");
+    const toggleBtn = document.getElementById("toggle");
+
+    function renderTimer() {
+      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+      timerEl.textContent = `${m}:${s}`;
+    }
+
+    toggleBtn.onclick = () => {
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+        toggleBtn.textContent = "Başlat";
+      } else {
+        toggleBtn.textContent = "Durdur";
+        interval = setInterval(() => {
+          if (seconds > 0) { seconds--; renderTimer(); }
+          else { clearInterval(interval); interval = null; toggleBtn.textContent = "Başlat"; }
+        }, 1000);
+      }
+    };
+
+    document.getElementById("reset").onclick = () => {
+      clearInterval(interval); interval = null;
+      toggleBtn.textContent = "Başlat"; seconds = 25 * 60; renderTimer();
+    };
+
+    document.getElementById("mode").onclick = () => {
+      clearInterval(interval); interval = null;
+      toggleBtn.textContent = "Başlat";
+      seconds = seconds === 5 * 60 ? 25 * 60 : 5 * 60;
+      renderTimer();
+    };
+
+    const KEY = "mini_tasks_v1";
+    let tasks = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const listEl = document.getElementById("list");
+
+    function saveAndRender() {
+      localStorage.setItem(KEY, JSON.stringify(tasks));
+      listEl.innerHTML = "";
+      tasks.forEach((t, i) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = t.text;
+        if (t.done) span.className = "done";
+        span.style.cursor = "pointer";
+        span.onclick = () => { tasks[i].done = !tasks[i].done; saveAndRender(); };
+
+        const del = document.createElement("button");
+        del.textContent = "Sil";
+        del.onclick = () => { tasks.splice(i, 1); saveAndRender(); };
+
+        li.append(span, del);
+        listEl.appendChild(li);
+      });
+    }
+
+    document.getElementById("form").onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("input");
+      const val = inp.value.trim();
+      if (!val) return;
+      tasks.push({ text: val, done: false });
+      inp.value = "";
+      saveAndRender();
+    };
+
+    renderTimer();
+    saveAndRender();
+  </script>
+</body>
+</html>
