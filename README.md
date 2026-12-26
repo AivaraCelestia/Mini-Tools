@@ -4,7 +4,7 @@ Three lightweight, zero-dependency utilities built with Python and single-file H
 
 ## Tools
 
-- **`temizle.py`** — Groups files in a target directory into subfolders by extension (`Gorseller`, `Belgeler`, `Arsivler`, `Kod`, `Diger`, plus any custom categories). Defaults to a dry-run preview; pass `--uygula` to move files.
+- **`temizle.py`** — Groups files in a target directory into subfolders by extension (`Görseller`, `Belgeler`, `Arşivler`, `Kod`, `Müzik`, `Videolar`, `Diger`, plus any custom categories). Defaults to a dry-run preview; pass `--uygula` to move files.
 - **`index.html`** — Single-file browser utility featuring a 25/5 focus timer and a `localStorage`-backed task list (no server or build step required).
 - **`csv_temizle.py`** — Cleans CSV files by stripping whitespace, dropping blank rows, and deduplicating records into a `*_temiz.csv` output file.
 
